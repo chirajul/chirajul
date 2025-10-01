@@ -160,6 +160,198 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise credentials_exception
     return User(**user)
 
+# Authentication Routes
+@api_router.post("/register", response_model=Token)
+async def register(user_data: UserCreate):
+    # Check if username already exists
+    existing_user = await db.users.find_one({"username": user_data.username})
+    if existing_user:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Username already registered"
+        )
+    
+    # Create user
+    hashed_password = get_password_hash(user_data.password)
+    user = User(username=user_data.username, password_hash=hashed_password)
+    await db.users.insert_one(user.dict())
+    
+    # Create access token
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user.id}, expires_delta=access_token_expires
+    )
+    
+    user_response = UserResponse(**user.dict())
+    return {"access_token": access_token, "token_type": "bearer", "user": user_response}
+
+@api_router.post("/login", response_model=Token)
+async def login(user_data: UserLogin):
+    user = await db.users.find_one({"username": user_data.username})
+    if not user or not verify_password(user_data.password, user["password_hash"]):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Incorrect username or password",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    
+    # Update last seen
+    await db.users.update_one(
+        {"id": user["id"]}, 
+        {"$set": {"last_seen": datetime.utcnow()}}
+    )
+    
+    access_token_expires = timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    access_token = create_access_token(
+        data={"sub": user["id"]}, expires_delta=access_token_expires
+    )
+    
+    user_response = UserResponse(**user)
+    return {"access_token": access_token, "token_type": "bearer", "user": user_response}
+
+@api_router.get("/me", response_model=UserResponse)
+async def get_me(current_user: User = Depends(get_current_user)):
+    return UserResponse(**current_user.dict())
+
+# User Search Routes
+@api_router.get("/users/search")
+async def search_users(q: str, current_user: User = Depends(get_current_user)):
+    if len(q) < 2:
+        return []
+    
+    users = await db.users.find({
+        "username": {"$regex": q, "$options": "i"},
+        "id": {"$ne": current_user.id}
+    }).limit(10).to_list(length=10)
+    
+    return [UserResponse(**user) for user in users]
+
+# Chat Routes
+@api_router.post("/chats")
+async def create_chat(chat_data: ChatCreate, current_user: User = Depends(get_current_user)):
+    # Ensure current user is in participants
+    if current_user.id not in chat_data.participants:
+        chat_data.participants.append(current_user.id)
+    
+    # For individual chats, ensure only 2 participants
+    if chat_data.type == "individual" and len(chat_data.participants) != 2:
+        raise HTTPException(400, "Individual chats must have exactly 2 participants")
+    
+    # Check if individual chat already exists
+    if chat_data.type == "individual":
+        existing_chat = await db.chats.find_one({
+            "type": "individual",
+            "participants": {"$all": chat_data.participants}
+        })
+        if existing_chat:
+            return Chat(**existing_chat)
+    
+    chat = Chat(**chat_data.dict())
+    await db.chats.insert_one(chat.dict())
+    return chat
+
+@api_router.get("/chats")
+async def get_chats(current_user: User = Depends(get_current_user)):
+    chats = await db.chats.find({
+        "participants": current_user.id
+    }).sort("last_message_at", -1).to_list(length=None)
+    
+    # Add participant usernames for display
+    chat_list = []
+    for chat in chats:
+        chat_obj = Chat(**chat)
+        
+        # Get participant usernames
+        participant_users = await db.users.find({
+            "id": {"$in": chat["participants"]}
+        }).to_list(length=None)
+        
+        chat_dict = chat_obj.dict()
+        chat_dict["participant_usernames"] = [u["username"] for u in participant_users if u["id"] != current_user.id]
+        
+        # For individual chats, use the other person's username
+        if chat["type"] == "individual" and not chat.get("name"):
+            other_participants = [u["username"] for u in participant_users if u["id"] != current_user.id]
+            chat_dict["display_name"] = other_participants[0] if other_participants else "Unknown"
+        else:
+            chat_dict["display_name"] = chat.get("name", "Group Chat")
+        
+        chat_list.append(chat_dict)
+    
+    return chat_list
+
+@api_router.get("/chats/{chat_id}/messages")
+async def get_messages(chat_id: str, current_user: User = Depends(get_current_user)):
+    # Verify user is participant
+    chat = await db.chats.find_one({"id": chat_id, "participants": current_user.id})
+    if not chat:
+        raise HTTPException(404, "Chat not found")
+    
+    messages = await db.messages.find({
+        "chat_id": chat_id
+    }).sort("timestamp", 1).to_list(length=None)
+    
+    # Add sender usernames
+    message_list = []
+    for msg in messages:
+        sender = await db.users.find_one({"id": msg["sender_id"]})
+        msg_dict = Message(**msg).dict()
+        msg_dict["sender_username"] = sender["username"] if sender else "Unknown"
+        message_list.append(msg_dict)
+    
+    return message_list
+
+@api_router.post("/messages")
+async def send_message(message_data: MessageCreate, current_user: User = Depends(get_current_user)):
+    # Verify user is participant
+    chat = await db.chats.find_one({"id": message_data.chat_id, "participants": current_user.id})
+    if not chat:
+        raise HTTPException(404, "Chat not found")
+    
+    message = Message(
+        chat_id=message_data.chat_id,
+        sender_id=current_user.id,
+        content=message_data.content
+    )
+    
+    await db.messages.insert_one(message.dict())
+    
+    # Update chat last message
+    await db.chats.update_one(
+        {"id": message_data.chat_id},
+        {
+            "$set": {
+                "last_message": message_data.content,
+                "last_message_at": message.timestamp
+            }
+        }
+    )
+    
+    # Broadcast to WebSocket users
+    message_dict = message.dict()
+    message_dict["sender_username"] = current_user.username
+    await manager.broadcast_to_room(
+        json.dumps({
+            "type": "new_message",
+            "data": message_dict
+        }),
+        message_data.chat_id,
+        exclude_user=current_user.id
+    )
+    
+    return message
+
+# WebSocket Route
+@app.websocket("/ws/{user_id}")
+async def websocket_endpoint(websocket: WebSocket, user_id: str):
+    await manager.connect(websocket, user_id)
+    try:
+        while True:
+            data = await websocket.receive_text()
+            # Handle incoming WebSocket messages if needed
+    except WebSocketDisconnect:
+        manager.disconnect(user_id)
+
 # Include the router in the main app
 app.include_router(api_router)
 
