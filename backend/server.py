@@ -341,6 +341,8 @@ async def send_message(message_data: MessageCreate, current_user: User = Depends
     # Broadcast to WebSocket users
     message_dict = message.dict()
     message_dict["sender_username"] = current_user.username
+    # Convert datetime to string for JSON serialization
+    message_dict["timestamp"] = message_dict["timestamp"].isoformat()
     await manager.broadcast_to_room(
         json.dumps({
             "type": "new_message",
