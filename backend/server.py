@@ -160,6 +160,11 @@ async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(s
         raise credentials_exception
     return User(**user)
 
+# Health Check Route
+@api_router.get("/")
+async def root():
+    return {"message": "LoveChat API is running", "status": "healthy"}
+
 # Authentication Routes
 @api_router.post("/register", response_model=Token)
 async def register(user_data: UserCreate):
