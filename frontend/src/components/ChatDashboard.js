@@ -177,20 +177,13 @@ const ChatDashboard = ({ user, onLogout }) => {
 
         {/* Search */}
         <div className="p-4">
-          <div className="relative">
-            <Search className="absolute left-3 top-3 w-4 h-4 text-pink-400" />
-            <input
-              data-testid="search-input"
-              type="text"
-              placeholder="Search for someone special..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                searchUsers(e.target.value);
-              }}
-              className="romantic-input w-full pl-10 pr-4 py-2 text-sm"
-            />
-          </div>
+          <button
+            onClick={() => window.location.href = '/search'}
+            className="romantic-input w-full pl-10 pr-4 py-2 text-sm text-left text-pink-400 hover:text-pink-600 transition-colors relative"
+          >
+            <Search className="absolute left-3 top-2.5 w-4 h-4" />
+            Search for someone special...
+          </button>
           
           {/* Search Results */}
           {searchResults.length > 0 && (
