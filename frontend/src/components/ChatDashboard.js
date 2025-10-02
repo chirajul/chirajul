@@ -184,25 +184,7 @@ const ChatDashboard = ({ user, onLogout }) => {
             <Search className="absolute left-3 top-2.5 w-4 h-4" />
             Search for someone special...
           </button>
-          
-          {/* Search Results */}
-          {searchResults.length > 0 && (
-            <div className="mt-2 bg-white rounded-lg border border-pink-100 shadow-lg">
-              {searchResults.map((searchUser) => (
-                <button
-                  key={searchUser.id}
-                  data-testid={`search-result-${searchUser.username}`}
-                  onClick={() => startChat(searchUser)}
-                  className="w-full p-3 text-left hover:bg-pink-50 flex items-center space-x-3 border-b border-pink-50 last:border-b-0"
-                >
-                  <div className="w-8 h-8 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center text-white text-sm font-medium">
-                    {searchUser.username[0].toUpperCase()}
-                  </div>
-                  <span className="text-gray-800">{searchUser.username}</span>
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Search button redirects to dedicated search page */}
         </div>
 
         {/* Chat List */}
