@@ -47,52 +47,7 @@ const ChatDashboard = ({ user, onLogout }) => {
     }
   };
 
-  const searchUsers = async (query) => {
-    if (query.length < 2) {
-      setSearchResults([]);
-      return;
-    }
-
-    try {
-      const response = await fetch(`${API}/users/search?q=${encodeURIComponent(query)}`, {
-        headers: getAuthHeaders()
-      });
-      if (response.ok) {
-        const users = await response.json();
-        setSearchResults(users);
-      }
-    } catch (error) {
-      console.error('Error searching users:', error);
-    }
-  };
-
-  const startChat = async (targetUser) => {
-    try {
-      const response = await fetch(`${API}/chats`, {
-        method: 'POST',
-        headers: getAuthHeaders(),
-        body: JSON.stringify({
-          type: 'individual',
-          participants: [user.id, targetUser.id]
-        })
-      });
-      
-      if (response.ok) {
-        const chat = await response.json();
-        setSelectedChat({
-          ...chat,
-          display_name: targetUser.username,
-          participant_usernames: [targetUser.username]
-        });
-        loadMessages(chat.id);
-        loadChats();
-        setSearchQuery('');
-        setSearchResults([]);
-      }
-    } catch (error) {
-      console.error('Error starting chat:', error);
-    }
-  };
+  // Search functionality moved to dedicated SearchPage
 
   const loadMessages = async (chatId) => {
     try {
