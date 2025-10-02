@@ -80,6 +80,16 @@ function App() {
             } 
           />
           <Route 
+            path="/search" 
+            element={
+              user ? (
+                <SearchPage user={user} />
+              ) : (
+                <Navigate to="/auth" replace />
+              )
+            } 
+          />
+          <Route 
             path="/" 
             element={<Navigate to={user ? "/chat" : "/auth"} replace />} 
           />
