@@ -80,8 +80,9 @@ class User(BaseModel):
     profile_picture: Optional[str] = None  # Base64 encoded image or URL
     followers: List[str] = Field(default_factory=list)  # List of user IDs following this user
     following: List[str] = Field(default_factory=list)  # List of user IDs this user follows
-    created_at: datetime = Field(default_factory=datetime.utcnow)
+    is_online: bool = Field(default=False)
     last_seen: datetime = Field(default_factory=datetime.utcnow)
+    created_at: datetime = Field(default_factory=datetime.utcnow)
 
 class UserCreate(BaseModel):
     username: str
