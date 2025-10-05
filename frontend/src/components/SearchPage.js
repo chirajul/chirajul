@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Search, ArrowLeft, Heart, MessageCircle, Users } from 'lucide-react';
+import { Search, ArrowLeft, Heart, MessageCircle, Users, UserPlus, UserMinus } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import UserAvatar from './UserAvatar';
 
