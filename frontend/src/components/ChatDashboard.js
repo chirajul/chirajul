@@ -33,6 +33,16 @@ const ChatDashboard = ({ user, onLogout }) => {
     scrollToBottom();
   }, [messages]);
 
+  // Real-time time updates
+  useEffect(() => {
+    const timeUpdateInterval = setInterval(() => {
+      // Force re-render to update relative time stamps
+      setMessages(prevMessages => [...prevMessages]);
+    }, 60000); // Update every minute
+
+    return () => clearInterval(timeUpdateInterval);
+  }, []);
+
   // Load chats on component mount and request notification permission
   useEffect(() => {
     loadChats();
