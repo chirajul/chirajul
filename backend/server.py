@@ -523,6 +523,30 @@ async def send_message(message_data: MessageCreate, current_user: User = Depends
     
     return message
 
+@api_router.put("/messages/{message_id}")
+async def edit_message(
+    message_id: str,
+    message_data: dict,
+    current_user: User = Depends(get_current_user)
+):
+    # Find the message
+    message = await db.messages.find_one({"id": message_id, "sender_id": current_user.id})
+    if not message:
+        raise HTTPException(404, "Message not found")
+    
+    # Update message content
+    await db.messages.update_one(
+        {"id": message_id},
+        {
+            "$set": {
+                "content": message_data["content"],
+                "is_edited": True
+            }
+        }
+    )
+    
+    return {"message": "Message updated successfully"}
+
 # WebSocket Route
 @app.websocket("/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
