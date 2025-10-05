@@ -101,8 +101,9 @@ class UserResponse(BaseModel):
     followers_count: int = 0
     following_count: int = 0
     is_following: Optional[bool] = None  # Whether current user follows this user
-    created_at: datetime
+    is_online: Optional[bool] = None
     last_seen: datetime
+    created_at: datetime
 
 class Token(BaseModel):
     access_token: str
