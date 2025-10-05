@@ -140,18 +140,43 @@ const SearchPage = ({ user }) => {
         <div>
           <h3 className="font-semibold text-gray-800">{searchUser.username}</h3>
           <p className="text-sm text-pink-600/70">
-            {isRecent ? 'Recent search' : `Joined ${new Date(searchUser.created_at).toLocaleDateString()}`}
+            {isRecent ? 'Recent search' : `${searchUser.followers_count || 0} followers • ${searchUser.following_count || 0} following`}
           </p>
         </div>
       </div>
       
-      <button
-        onClick={() => startChat(searchUser)}
-        className="romantic-button px-4 py-2 text-white rounded-full flex items-center space-x-2 hover:scale-105 transition-transform"
-      >
-        <MessageCircle className="w-4 h-4" />
-        <span>Message</span>
-      </button>
+      <div className="flex items-center space-x-2">
+        {!isRecent && (
+          <button
+            onClick={() => toggleFollow(searchUser)}
+            className={`px-3 py-1.5 rounded-full text-sm font-medium transition-colors flex items-center space-x-2 ${
+              searchUser.is_following
+                ? 'bg-pink-100 text-pink-700 hover:bg-pink-200'
+                : 'bg-pink-500 text-white hover:bg-pink-600'
+            }`}
+          >
+            {searchUser.is_following ? (
+              <>
+                <UserMinus className="w-3 h-3" />
+                <span>Unfollow</span>
+              </>
+            ) : (
+              <>
+                <UserPlus className="w-3 h-3" />
+                <span>Follow</span>
+              </>
+            )}
+          </button>
+        )}
+        
+        <button
+          onClick={() => startChat(searchUser)}
+          className="romantic-button px-3 py-1.5 text-white rounded-full flex items-center space-x-2 hover:scale-105 transition-transform text-sm"
+        >
+          <MessageCircle className="w-3 h-3" />
+          <span>Message</span>
+        </button>
+      </div>
     </div>
   );
 
