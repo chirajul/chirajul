@@ -356,7 +356,8 @@ async def send_message(message_data: MessageCreate, current_user: User = Depends
     message = Message(
         chat_id=message_data.chat_id,
         sender_id=current_user.id,
-        content=message_data.content
+        content=message_data.content,
+        reply_to=message_data.reply_to
     )
     
     await db.messages.insert_one(message.dict())
