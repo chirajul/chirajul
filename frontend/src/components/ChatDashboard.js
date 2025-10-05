@@ -413,16 +413,28 @@ const ChatDashboard = ({ user, onLogout }) => {
                 />
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center justify-between">
-                    <p className="font-medium text-gray-800 truncate">{chat.display_name}</p>
+                    <div className="flex items-center space-x-2">
+                      <p className="font-medium text-gray-800 truncate">{chat.display_name}</p>
+                      {chat.type === 'individual' && (
+                        <div className={`w-2 h-2 rounded-full ${chat.is_online ? 'bg-green-500' : 'bg-gray-400'}`}></div>
+                      )}
+                    </div>
                     {chat.last_message_at && (
                       <span className="text-xs text-pink-400">
                         {formatTime(chat.last_message_at)}
                       </span>
                     )}
                   </div>
-                  {chat.last_message && (
-                    <p className="text-sm text-pink-600/70 truncate">{chat.last_message}</p>
-                  )}
+                  <div className="flex items-center justify-between">
+                    {chat.last_message && (
+                      <p className="text-sm text-pink-600/70 truncate">{chat.last_message}</p>
+                    )}
+                    {chat.type === 'individual' && (
+                      <span className="text-xs text-gray-500">
+                        {chat.is_online ? 'Online' : `Last seen ${formatTime(chat.last_seen)}`}
+                      </span>
+                    )}
+                  </div>
                 </div>
               </button>
             ))
