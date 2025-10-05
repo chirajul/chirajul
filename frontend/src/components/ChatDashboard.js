@@ -4,6 +4,7 @@ import { requestNotificationPermission, showChatNotification } from '../utils/no
 import ProfilePictureUpload from './ProfilePictureUpload';
 import UserAvatar from './UserAvatar';
 import MessageBubble from './MessageBubble';
+import OnlineStatus from './OnlineStatus';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
