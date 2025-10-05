@@ -90,6 +90,46 @@ const SearchPage = ({ user }) => {
     }
   };
 
+  const toggleFollow = async (targetUser) => {
+    try {
+      const endpoint = targetUser.is_following ? 'unfollow' : 'follow';
+      const response = await fetch(`${API}/users/${targetUser.id}/${endpoint}`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      });
+      
+      if (response.ok) {
+        // Update the user in search results
+        setSearchResults(prev => 
+          prev.map(u => 
+            u.id === targetUser.id 
+              ? { 
+                  ...u, 
+                  is_following: !u.is_following,
+                  followers_count: u.is_following ? u.followers_count - 1 : u.followers_count + 1
+                }
+              : u
+          )
+        );
+        
+        // Update recent searches if exists
+        setRecentSearches(prev =>
+          prev.map(u =>
+            u.id === targetUser.id
+              ? {
+                  ...u,
+                  is_following: !u.is_following,
+                  followers_count: u.is_following ? u.followers_count - 1 : u.followers_count + 1
+                }
+              : u
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error toggling follow:', error);
+    }
+  };
+
   const UserCard = ({ searchUser, isRecent = false }) => (
     <div className="flex items-center justify-between p-4 hover:bg-pink-50 transition-colors rounded-lg border border-pink-100 romantic-card">
       <div className="flex items-center space-x-4">
