@@ -117,11 +117,24 @@ const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime, onEdi
                   {showMenu && (
                     <div className="absolute right-0 top-5 bg-white rounded shadow-lg border py-1 z-10">
                       <button
-                        onClick={() => setIsEditing(true)}
+                        onClick={() => {
+                          setIsEditing(true);
+                          setShowMenu(false);
+                        }}
                         className="flex items-center space-x-2 px-3 py-1 hover:bg-pink-50 text-gray-700 w-full text-left"
                       >
                         <Edit2 className="w-3 h-3" />
                         <span className="text-xs">Edit</span>
+                      </button>
+                      <button
+                        onClick={() => {
+                          onUnsend(message.id);
+                          setShowMenu(false);
+                        }}
+                        className="flex items-center space-x-2 px-3 py-1 hover:bg-red-50 text-red-600 w-full text-left"
+                      >
+                        <Trash2 className="w-3 h-3" />
+                        <span className="text-xs">Unsend</span>
                       </button>
                     </div>
                   )}
