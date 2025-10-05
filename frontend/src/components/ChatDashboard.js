@@ -561,6 +561,26 @@ const ChatDashboard = ({ user, onLogout }) => {
           </div>
         )}
       </div>
+
+      {/* Media Upload Modal */}
+      {showMediaUpload && (
+        <MediaUpload
+          onSendMedia={handleSendMedia}
+          onClose={() => setShowMediaUpload(false)}
+        />
+      )}
+
+      {/* Call Interface */}
+      {showCallInterface && (
+        <CallInterface
+          isOpen={showCallInterface}
+          callType={callType}
+          recipientName={selectedChat?.display_name || 'Unknown'}
+          onEndCall={() => setShowCallInterface(false)}
+          onAccept={() => console.log('Call accepted')}
+          onDecline={() => setShowCallInterface(false)}
+        />
+      )}
     </div>
   );
 };
