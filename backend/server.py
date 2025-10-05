@@ -134,6 +134,9 @@ class Message(BaseModel):
     chat_id: str
     sender_id: str
     content: str
+    media_url: Optional[str] = None
+    media_type: Optional[str] = None  # 'image' or 'video'
+    is_edited: bool = Field(default=False)
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     status: str = "sent"  # sent, delivered, read
     reply_to: Optional[ReplyTo] = None
