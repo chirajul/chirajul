@@ -547,6 +547,21 @@ async def edit_message(
     
     return {"message": "Message updated successfully"}
 
+@api_router.delete("/messages/{message_id}")
+async def delete_message(
+    message_id: str,
+    current_user: User = Depends(get_current_user)
+):
+    # Find the message
+    message = await db.messages.find_one({"id": message_id, "sender_id": current_user.id})
+    if not message:
+        raise HTTPException(404, "Message not found")
+    
+    # Delete the message
+    await db.messages.delete_one({"id": message_id})
+    
+    return {"message": "Message deleted successfully"}
+
 # WebSocket Route
 @app.websocket("/ws/{user_id}")
 async def websocket_endpoint(websocket: WebSocket, user_id: str):
