@@ -315,13 +315,10 @@ const ChatDashboard = ({ user, onLogout }) => {
             {/* Chat Header */}
             <div className="p-4 border-b border-pink-100 bg-white">
               <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center text-white font-medium">
-                  {selectedChat.type === 'group' ? (
-                    <Users className="w-5 h-5" />
-                  ) : (
-                    selectedChat.display_name[0].toUpperCase()
-                  )}
-                </div>
+                <UserAvatar 
+                  user={selectedChat.type === 'group' ? null : { username: selectedChat.display_name, profile_picture: selectedChat.participant_profile_picture }}
+                  isGroup={selectedChat.type === 'group'}
+                />
                 <div>
                   <h2 className="font-medium text-gray-800">{selectedChat.display_name}</h2>
                   <p className="text-sm text-pink-600/70">
