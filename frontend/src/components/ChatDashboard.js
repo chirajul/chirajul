@@ -272,6 +272,7 @@ const ChatDashboard = ({ user, onLogout }) => {
                 onClick={() => {
                   setSelectedChat(chat);
                   loadMessages(chat.id);
+                  setNotificationCount(0); // Clear notifications when viewing chat
                 }}
                 className={`w-full p-4 text-left hover:bg-pink-50 flex items-center space-x-3 border-b border-pink-50 transition-colors ${
                   selectedChat?.id === chat.id ? 'bg-pink-50 border-l-4 border-l-pink-500' : ''
