@@ -352,12 +352,16 @@ const ChatDashboard = ({ user, onLogout }) => {
                 />
                 <div>
                   <h2 className="font-medium text-gray-800">{selectedChat.display_name}</h2>
-                  <p className="text-sm text-pink-600/70">
-                    {selectedChat.type === 'group' 
-                      ? `${selectedChat.participants.length} members`
-                      : 'Online'
-                    }
-                  </p>
+                  {selectedChat.type === 'group' ? (
+                    <p className="text-sm text-pink-600/70">
+                      {selectedChat.participants.length} members
+                    </p>
+                  ) : (
+                    <OnlineStatus 
+                      user={selectedChat.participant_data} 
+                      size="small" 
+                    />
+                  )}
                 </div>
               </div>
             </div>
