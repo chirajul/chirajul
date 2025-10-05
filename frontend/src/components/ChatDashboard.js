@@ -98,9 +98,44 @@ const ChatDashboard = ({ user, onLogout }) => {
   };
 
   const formatTime = (timestamp) => {
-    return new Date(timestamp).toLocaleTimeString([], { 
+    const now = new Date();
+    const messageTime = new Date(timestamp);
+    const diffInHours = (now - messageTime) / (1000 * 60 * 60);
+    
+    // If message is from today
+    if (diffInHours < 24 && now.toDateString() === messageTime.toDateString()) {
+      return messageTime.toLocaleTimeString([], { 
+        hour: '2-digit', 
+        minute: '2-digit',
+        hour12: true 
+      });
+    }
+    
+    // If message is from yesterday
+    const yesterday = new Date(now);
+    yesterday.setDate(now.getDate() - 1);
+    if (yesterday.toDateString() === messageTime.toDateString()) {
+      return 'Yesterday';
+    }
+    
+    // If message is from this week
+    if (diffInHours < 168) { // 7 days
+      return messageTime.toLocaleDateString([], { weekday: 'short' });
+    }
+    
+    // For older messages
+    return messageTime.toLocaleDateString([], { 
+      month: 'short', 
+      day: 'numeric' 
+    });
+  };
+
+  const formatMessageTime = (timestamp) => {
+    const messageTime = new Date(timestamp);
+    return messageTime.toLocaleTimeString([], { 
       hour: '2-digit', 
-      minute: '2-digit' 
+      minute: '2-digit',
+      hour12: true 
     });
   };
 
