@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { useSwipeable } from 'react-swipeable';
-import { Reply, X } from 'lucide-react';
+import { Reply, X, Edit2, Check, MoreVertical } from 'lucide-react';
 
 const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime }) => {
   const [swipeOffset, setSwipeOffset] = useState(0);
