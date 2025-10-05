@@ -168,6 +168,65 @@ const ChatDashboard = ({ user, onLogout }) => {
     setReplyTo(null);
   };
 
+  const handleEditMessage = async (messageId, newContent) => {
+    try {
+      const response = await fetch(`${API}/messages/${messageId}`, {
+        method: 'PUT',
+        headers: getAuthHeaders(),
+        body: JSON.stringify({ content: newContent })
+      });
+
+      if (response.ok) {
+        // Update message in local state
+        setMessages(prev => 
+          prev.map(msg => 
+            msg.id === messageId 
+              ? { ...msg, content: newContent, is_edited: true }
+              : msg
+          )
+        );
+      }
+    } catch (error) {
+      console.error('Error editing message:', error);
+    }
+  };
+
+  const handleSendMedia = async (file, caption) => {
+    if (!selectedChat) return;
+
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('chat_id', selectedChat.id);
+    if (caption) formData.append('caption', caption);
+
+    try {
+      const response = await fetch(`${API}/messages/media`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('token')}`
+        },
+        body: formData
+      });
+
+      if (response.ok) {
+        const message = await response.json();
+        setMessages(prev => [...prev, {
+          ...message,
+          sender_username: currentUser.username
+        }]);
+        loadChats();
+      }
+    } catch (error) {
+      console.error('Error sending media:', error);
+      throw error;
+    }
+  };
+
+  const startCall = (type) => {
+    setCallType(type);
+    setShowCallInterface(true);
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedChat) return;
