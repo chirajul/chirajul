@@ -117,6 +117,11 @@ class ChatCreate(BaseModel):
     participants: List[str]
     name: Optional[str] = None
 
+class ReplyTo(BaseModel):
+    id: str
+    content: str
+    sender_username: str
+
 class Message(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     chat_id: str
@@ -124,10 +129,12 @@ class Message(BaseModel):
     content: str
     timestamp: datetime = Field(default_factory=datetime.utcnow)
     status: str = "sent"  # sent, delivered, read
+    reply_to: Optional[ReplyTo] = None
 
 class MessageCreate(BaseModel):
     chat_id: str
     content: str
+    reply_to: Optional[ReplyTo] = None
 
 # Auth functions
 def verify_password(plain_password, hashed_password):
