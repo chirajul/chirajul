@@ -140,9 +140,16 @@ const SearchPage = ({ user }) => {
         />
         <div>
           <h3 className="font-semibold text-gray-800">{searchUser.username}</h3>
-          <p className="text-sm text-pink-600/70">
-            {isRecent ? 'Recent search' : `${searchUser.followers_count || 0} followers • ${searchUser.following_count || 0} following`}
-          </p>
+          {isRecent ? (
+            <p className="text-sm text-pink-600/70">Recent search</p>
+          ) : (
+            <div className="space-y-1">
+              <p className="text-sm text-pink-600/70">
+                {searchUser.followers_count || 0} followers • {searchUser.following_count || 0} following
+              </p>
+              <OnlineStatus user={searchUser} size="small" />
+            </div>
+          )}
         </div>
       </div>
       
