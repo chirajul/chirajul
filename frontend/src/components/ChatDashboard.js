@@ -137,6 +137,14 @@ const ChatDashboard = ({ user, onLogout }) => {
     }
   };
 
+  const handleReply = (message) => {
+    setReplyTo(message);
+  };
+
+  const cancelReply = () => {
+    setReplyTo(null);
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedChat) return;
@@ -146,22 +154,35 @@ const ChatDashboard = ({ user, onLogout }) => {
     setLoading(true);
 
     try {
+      const messageData = {
+        chat_id: selectedChat.id,
+        content: messageText
+      };
+
+      // Add reply information if replying to a message
+      if (replyTo) {
+        messageData.reply_to = {
+          id: replyTo.id,
+          content: replyTo.content,
+          sender_username: replyTo.sender_username
+        };
+      }
+
       const response = await fetch(`${API}/messages`, {
         method: 'POST',
         headers: getAuthHeaders(),
-        body: JSON.stringify({
-          chat_id: selectedChat.id,
-          content: messageText
-        })
+        body: JSON.stringify(messageData)
       });
 
       if (response.ok) {
         const message = await response.json();
         setMessages(prev => [...prev, {
           ...message,
-          sender_username: user.username
+          sender_username: user.username,
+          reply_to: replyTo
         }]);
         loadChats(); // Refresh chat list to update last message
+        setReplyTo(null); // Clear reply after sending
       }
     } catch (error) {
       console.error('Error sending message:', error);
