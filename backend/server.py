@@ -233,6 +233,24 @@ async def login(user_data: UserLogin):
 async def get_me(current_user: User = Depends(get_current_user)):
     return UserResponse(**current_user.dict())
 
+class ProfilePictureUpdate(BaseModel):
+    profile_picture: str  # Base64 encoded image
+
+@api_router.put("/me/profile-picture", response_model=UserResponse)
+async def update_profile_picture(
+    profile_data: ProfilePictureUpdate,
+    current_user: User = Depends(get_current_user)
+):
+    # Update user's profile picture
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"profile_picture": profile_data.profile_picture}}
+    )
+    
+    # Get updated user
+    updated_user = await db.users.find_one({"id": current_user.id})
+    return UserResponse(**updated_user)
+
 # User Search Routes
 @api_router.get("/users/search")
 async def search_users(q: str, current_user: User = Depends(get_current_user)):
