@@ -139,17 +139,23 @@ const SearchPage = ({ user }) => {
           size="w-12 h-12" 
         />
         <div>
-          <h3 className="font-semibold text-gray-800">{searchUser.username}</h3>
-          {isRecent ? (
-            <p className="text-sm text-pink-600/70">Recent search</p>
-          ) : (
-            <div className="space-y-1">
-              <p className="text-sm text-pink-600/70">
-                {searchUser.followers_count || 0} followers • {searchUser.following_count || 0} following
-              </p>
-              <OnlineStatus user={searchUser} size="small" />
-            </div>
-          )}
+          <button
+            onClick={() => window.location.href = `/profile/${searchUser.id}`}
+            className="text-left w-full"
+          >
+            <h3 className="font-semibold text-gray-800 hover:text-pink-600 transition-colors">{searchUser.username}</h3>
+            {isRecent ? (
+              <p className="text-sm text-pink-600/70">Recent search • Tap to view profile</p>
+            ) : (
+              <div className="space-y-1">
+                <p className="text-sm text-pink-600/70">
+                  {searchUser.followers_count || 0} followers • {searchUser.following_count || 0} following
+                </p>
+                <OnlineStatus user={searchUser} size="small" />
+                <p className="text-xs text-pink-500">Tap to view full profile</p>
+              </div>
+            )}
+          </button>
         </div>
       </div>
       
