@@ -237,6 +237,23 @@ const ChatDashboard = ({ user, onLogout }) => {
     setShowCallInterface(true);
   };
 
+  const handleUnsendMessage = async (messageId) => {
+    try {
+      const response = await fetch(`${API}/messages/${messageId}`, {
+        method: 'DELETE',
+        headers: getAuthHeaders()
+      });
+
+      if (response.ok) {
+        // Remove message from local state
+        setMessages(prev => prev.filter(msg => msg.id !== messageId));
+        loadChats(); // Refresh chat list
+      }
+    } catch (error) {
+      console.error('Error unsending message:', error);
+    }
+  };
+
   const sendMessage = async (e) => {
     e.preventDefault();
     if (!newMessage.trim() || !selectedChat) return;
