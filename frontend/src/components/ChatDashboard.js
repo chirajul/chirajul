@@ -431,7 +431,7 @@ const ChatDashboard = ({ user, onLogout }) => {
                   user={selectedChat.type === 'group' ? null : { username: selectedChat.display_name, profile_picture: selectedChat.participant_profile_picture }}
                   isGroup={selectedChat.type === 'group'}
                 />
-                <div>
+                <div className="flex-1">
                   <h2 className="font-medium text-gray-800">{selectedChat.display_name}</h2>
                   {selectedChat.type === 'group' ? (
                     <p className="text-sm text-pink-600/70">
@@ -444,6 +444,26 @@ const ChatDashboard = ({ user, onLogout }) => {
                     />
                   )}
                 </div>
+                
+                {/* Call Buttons */}
+                {selectedChat.type === 'individual' && (
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => startCall('audio')}
+                      className="p-2 hover:bg-pink-50 rounded-full transition-colors text-pink-600"
+                      title="Audio Call"
+                    >
+                      <Phone className="w-5 h-5" />
+                    </button>
+                    <button
+                      onClick={() => startCall('video')}
+                      className="p-2 hover:bg-pink-50 rounded-full transition-colors text-pink-600"
+                      title="Video Call"
+                    >
+                      <Video className="w-5 h-5" />
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
 
