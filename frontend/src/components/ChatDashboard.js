@@ -219,7 +219,15 @@ const ChatDashboard = ({ user, onLogout }) => {
               <Heart className="w-6 h-6 text-white" fill="currentColor" />
               <h1 className="text-white font-bold text-lg">LoveChat</h1>
             </div>
-            <div className="flex items-center space-x-2">
+            <div className="flex items-center space-x-3">
+              <div className="relative">
+                <Bell className="w-5 h-5 text-white" />
+                {notificationCount > 0 && (
+                  <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">
+                    {notificationCount > 9 ? '9+' : notificationCount}
+                  </span>
+                )}
+              </div>
               <span className="text-white text-sm">{user.username}</span>
               <button
                 data-testid="logout-button"
