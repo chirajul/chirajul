@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import AuthPage from './components/AuthPage';
+import LoginPage from './components/LoginPage';
+import SignUpPage from './components/SignUpPage';
 import ChatDashboard from './components/ChatDashboard';
 import SearchPage from './components/SearchPage';
 import './App.css';
