@@ -268,6 +268,49 @@ async def update_profile_picture(
     user_response.following_count = len(updated_user.get('following', []))
     return user_response
 
+class UsernameUpdate(BaseModel):
+    username: str
+
+@api_router.put("/me/username", response_model=UserResponse)
+async def update_username(
+    username_data: UsernameUpdate,
+    current_user: User = Depends(get_current_user)
+):
+    # Check if username is already taken
+    existing_user = await db.users.find_one({
+        "username": username_data.username,
+        "id": {"$ne": current_user.id}
+    })
+    if existing_user:
+        raise HTTPException(400, "Username already taken")
+    
+    # Update username
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$set": {"username": username_data.username}}
+    )
+    
+    # Get updated user
+    updated_user = await db.users.find_one({"id": current_user.id})
+    user_response = UserResponse(**updated_user)
+    user_response.followers_count = len(updated_user.get('followers', []))
+    user_response.following_count = len(updated_user.get('following', []))
+    return user_response
+
+@api_router.post("/me/online-status")
+async def update_online_status(current_user: User = Depends(get_current_user)):
+    # Update last seen and online status
+    await db.users.update_one(
+        {"id": current_user.id},
+        {
+            "$set": {
+                "last_seen": datetime.utcnow(),
+                "is_online": True
+            }
+        }
+    )
+    return {"message": "Online status updated"}
+
 @api_router.post("/users/{user_id}/follow")
 async def follow_user(user_id: str, current_user: User = Depends(get_current_user)):
     if user_id == current_user.id:
