@@ -32,7 +32,24 @@ const ChatDashboard = ({ user, onLogout }) => {
   useEffect(() => {
     loadChats();
     requestNotificationPermission();
+    updateOnlineStatus();
+    
+    // Update online status every 5 minutes
+    const statusInterval = setInterval(updateOnlineStatus, 5 * 60 * 1000);
+    
+    return () => clearInterval(statusInterval);
   }, []);
+
+  const updateOnlineStatus = async () => {
+    try {
+      await fetch(`${API}/me/online-status`, {
+        method: 'POST',
+        headers: getAuthHeaders()
+      });
+    } catch (error) {
+      console.error('Error updating online status:', error);
+    }
+  };
 
   const getAuthHeaders = () => {
     const token = localStorage.getItem('token');
