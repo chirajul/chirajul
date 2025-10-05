@@ -374,30 +374,54 @@ const ChatDashboard = ({ user, onLogout }) => {
             </div>
 
             {/* Message Input */}
-            <div className="p-4 border-t border-pink-100 bg-white">
-              <form onSubmit={sendMessage} className="flex space-x-2">
-                <input
-                  data-testid="message-input"
-                  type="text"
-                  value={newMessage}
-                  onChange={(e) => setNewMessage(e.target.value)}
-                  placeholder="Type a loving message..."
-                  className="romantic-input flex-1 px-4 py-2 text-sm"
-                  disabled={loading}
-                />
-                <button
-                  data-testid="send-message-button"
-                  type="submit"
-                  disabled={loading || !newMessage.trim()}
-                  className="romantic-button px-4 py-2 text-white rounded-full disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
-                >
-                  {loading ? (
-                    <div className="romantic-spinner"></div>
-                  ) : (
-                    <Send className="w-4 h-4" />
-                  )}
-                </button>
-              </form>
+            <div className="border-t border-pink-100 bg-white">
+              {/* Reply Preview */}
+              {replyTo && (
+                <div className="px-4 py-2 bg-pink-50 border-b border-pink-100">
+                  <div className="flex items-center justify-between">
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs text-pink-600 font-medium">
+                        Replying to {replyTo.sender_username}
+                      </div>
+                      <div className="text-sm text-pink-800 truncate">
+                        {replyTo.content}
+                      </div>
+                    </div>
+                    <button
+                      onClick={cancelReply}
+                      className="text-pink-400 hover:text-pink-600 ml-2"
+                    >
+                      <X className="w-4 h-4" />
+                    </button>
+                  </div>
+                </div>
+              )}
+              
+              <div className="p-4">
+                <form onSubmit={sendMessage} className="flex space-x-2">
+                  <input
+                    data-testid="message-input"
+                    type="text"
+                    value={newMessage}
+                    onChange={(e) => setNewMessage(e.target.value)}
+                    placeholder={replyTo ? "Reply to this message..." : "Type a loving message..."}
+                    className="romantic-input flex-1 px-4 py-2 text-sm"
+                    disabled={loading}
+                  />
+                  <button
+                    data-testid="send-message-button"
+                    type="submit"
+                    disabled={loading || !newMessage.trim()}
+                    className="romantic-button px-4 py-2 text-white rounded-full disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center"
+                  >
+                    {loading ? (
+                      <div className="romantic-spinner"></div>
+                    ) : (
+                      <Send className="w-4 h-4" />
+                    )}
+                  </button>
+                </form>
+              </div>
             </div>
           </>
         ) : (
