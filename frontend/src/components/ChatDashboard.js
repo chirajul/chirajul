@@ -355,7 +355,10 @@ const ChatDashboard = ({ user, onLogout }) => {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Heart className="w-6 h-6 text-white" fill="currentColor" />
-              <h1 className="text-white font-bold text-lg">LoveChat</h1>
+              <div>
+                <h1 className="text-white font-bold text-lg">LoveChat</h1>
+                <LiveDateTime className="text-white/80 text-xs" />
+              </div>
             </div>
             <div className="flex items-center space-x-3">
               <div className="relative">
