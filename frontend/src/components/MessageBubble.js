@@ -9,6 +9,20 @@ const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime, onEdi
   const [editedContent, setEditedContent] = useState(message.content);
   const [showMenu, setShowMenu] = useState(false);
 
+  const handleEdit = () => {
+    if (isEditing && editedContent.trim() !== message.content) {
+      onEdit(message.id, editedContent.trim());
+    }
+    setIsEditing(!isEditing);
+    setShowMenu(false);
+  };
+
+  const cancelEdit = () => {
+    setIsEditing(false);
+    setEditedContent(message.content);
+    setShowMenu(false);
+  };
+
   const handlers = useSwipeable({
     onSwiping: (eventData) => {
       if (!isOwn && eventData.dir === 'Right') {
