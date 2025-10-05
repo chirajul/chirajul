@@ -2,9 +2,12 @@ import React, { useState } from 'react';
 import { useSwipeable } from 'react-swipeable';
 import { Reply, X, Edit2, Check, MoreVertical } from 'lucide-react';
 
-const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime }) => {
+const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime, onEdit }) => {
   const [swipeOffset, setSwipeOffset] = useState(0);
   const [showReplyIcon, setShowReplyIcon] = useState(false);
+  const [isEditing, setIsEditing] = useState(false);
+  const [editedContent, setEditedContent] = useState(message.content);
+  const [showMenu, setShowMenu] = useState(false);
 
   const handlers = useSwipeable({
     onSwiping: (eventData) => {
