@@ -230,7 +230,11 @@ const ChatDashboard = ({ user, onLogout }) => {
                   </span>
                 )}
               </div>
-              <span className="text-white text-sm">{user.username}</span>
+              <span className="text-white text-sm">{currentUser.username}</span>
+              <ProfilePictureUpload 
+                user={currentUser} 
+                onUpdate={setCurrentUser}
+              />
               <button
                 data-testid="logout-button"
                 onClick={onLogout}
