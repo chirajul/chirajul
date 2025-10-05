@@ -83,12 +83,61 @@ const MessageBubble = ({ message, isOwn, user, onReply, formatMessageTime, onEdi
         )}
         
         {/* Message content */}
-        <p className="text-sm">{message.content}</p>
+        <div className="relative">
+          {isEditing ? (
+            <div className="space-y-2">
+              <input
+                type="text"
+                value={editedContent}
+                onChange={(e) => setEditedContent(e.target.value)}
+                className="w-full bg-transparent border border-pink-300 rounded px-2 py-1 text-sm focus:outline-none focus:border-pink-500"
+                onKeyPress={(e) => e.key === 'Enter' && handleEdit()}
+                autoFocus
+              />
+              <div className="flex space-x-2">
+                <button onClick={handleEdit} className="text-green-600 hover:text-green-700">
+                  <Check className="w-4 h-4" />
+                </button>
+                <button onClick={cancelEdit} className="text-red-600 hover:text-red-700">
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex items-start justify-between">
+              <p className="text-sm pr-2">{message.content}</p>
+              {isOwn && (
+                <div className="relative">
+                  <button
+                    onClick={() => setShowMenu(!showMenu)}
+                    className="text-pink-200 hover:text-white transition-colors"
+                  >
+                    <MoreVertical className="w-3 h-3" />
+                  </button>
+                  {showMenu && (
+                    <div className="absolute right-0 top-5 bg-white rounded shadow-lg border py-1 z-10">
+                      <button
+                        onClick={() => setIsEditing(true)}
+                        className="flex items-center space-x-2 px-3 py-1 hover:bg-pink-50 text-gray-700 w-full text-left"
+                      >
+                        <Edit2 className="w-3 h-3" />
+                        <span className="text-xs">Edit</span>
+                      </button>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          )}
+        </div>
         
         {/* Timestamp */}
-        <p className={`text-xs mt-1 ${isOwn ? 'text-pink-100' : 'text-pink-400'}`}>
-          {formatMessageTime(message.timestamp)}
-        </p>
+        <div className="flex items-center justify-between mt-1">
+          <p className={`text-xs ${isOwn ? 'text-pink-100' : 'text-pink-400'}`}>
+            {formatMessageTime(message.timestamp)}
+            {message.is_edited && <span className="ml-1 opacity-75">(edited)</span>}
+          </p>
+        </div>
       </div>
     </div>
   );
