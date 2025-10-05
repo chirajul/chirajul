@@ -195,31 +195,33 @@ const ChatDashboard = ({ user, onLogout }) => {
   const formatTime = (timestamp) => {
     const now = new Date();
     const messageTime = new Date(timestamp);
-    const diffInHours = (now - messageTime) / (1000 * 60 * 60);
     
-    // If message is from today
-    if (diffInHours < 24 && now.toDateString() === messageTime.toDateString()) {
-      return messageTime.toLocaleTimeString([], { 
-        hour: '2-digit', 
+    // Check if it's today
+    const isToday = now.toDateString() === messageTime.toDateString();
+    if (isToday) {
+      return messageTime.toLocaleTimeString('en-US', { 
+        hour: 'numeric', 
         minute: '2-digit',
         hour12: true 
       });
     }
     
-    // If message is from yesterday
+    // Check if it's yesterday
     const yesterday = new Date(now);
     yesterday.setDate(now.getDate() - 1);
-    if (yesterday.toDateString() === messageTime.toDateString()) {
+    const isYesterday = yesterday.toDateString() === messageTime.toDateString();
+    if (isYesterday) {
       return 'Yesterday';
     }
     
-    // If message is from this week
-    if (diffInHours < 168) { // 7 days
-      return messageTime.toLocaleDateString([], { weekday: 'short' });
+    // Check if it's this week (within 7 days)
+    const daysDiff = Math.floor((now - messageTime) / (1000 * 60 * 60 * 24));
+    if (daysDiff < 7) {
+      return messageTime.toLocaleDateString('en-US', { weekday: 'short' });
     }
     
-    // For older messages
-    return messageTime.toLocaleDateString([], { 
+    // For older messages, show date
+    return messageTime.toLocaleDateString('en-US', { 
       month: 'short', 
       day: 'numeric' 
     });
@@ -227,8 +229,8 @@ const ChatDashboard = ({ user, onLogout }) => {
 
   const formatMessageTime = (timestamp) => {
     const messageTime = new Date(timestamp);
-    return messageTime.toLocaleTimeString([], { 
-      hour: '2-digit', 
+    return messageTime.toLocaleTimeString('en-US', { 
+      hour: 'numeric', 
       minute: '2-digit',
       hour12: true 
     });
