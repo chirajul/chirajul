@@ -75,12 +75,14 @@ manager = ConnectionManager()
 class User(BaseModel):
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
     username: str
+    email: Optional[str] = None
     password_hash: str
     created_at: datetime = Field(default_factory=datetime.utcnow)
     last_seen: datetime = Field(default_factory=datetime.utcnow)
 
 class UserCreate(BaseModel):
     username: str
+    email: Optional[str] = None
     password: str
 
 class UserLogin(BaseModel):
