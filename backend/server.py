@@ -92,6 +92,7 @@ class UserLogin(BaseModel):
 class UserResponse(BaseModel):
     id: str
     username: str
+    email: Optional[str] = None
     created_at: datetime
     last_seen: datetime
 
