@@ -345,7 +345,16 @@ async def search_users(q: str, current_user: User = Depends(get_current_user)):
         "id": {"$ne": current_user.id}
     }).limit(10).to_list(length=10)
     
-    return [UserResponse(**user) for user in users]
+    # Add follow status and counts for each user
+    user_responses = []
+    for user in users:
+        user_response = UserResponse(**user)
+        user_response.followers_count = len(user.get('followers', []))
+        user_response.following_count = len(user.get('following', []))
+        user_response.is_following = user['id'] in current_user.following
+        user_responses.append(user_response)
+    
+    return user_responses
 
 # Chat Routes
 @api_router.post("/chats")
