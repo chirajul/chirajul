@@ -187,7 +187,11 @@ async def register(user_data: UserCreate):
     
     # Create user
     hashed_password = get_password_hash(user_data.password)
-    user = User(username=user_data.username, password_hash=hashed_password)
+    user = User(
+        username=user_data.username, 
+        email=user_data.email,
+        password_hash=hashed_password
+    )
     await db.users.insert_one(user.dict())
     
     # Create access token
