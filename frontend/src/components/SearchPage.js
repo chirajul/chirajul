@@ -93,9 +93,10 @@ const SearchPage = ({ user }) => {
   const UserCard = ({ searchUser, isRecent = false }) => (
     <div className="flex items-center justify-between p-4 hover:bg-pink-50 transition-colors rounded-lg border border-pink-100 romantic-card">
       <div className="flex items-center space-x-4">
-        <div className="w-12 h-12 bg-gradient-to-r from-pink-400 to-purple-400 rounded-full flex items-center justify-center text-white font-medium text-lg">
-          {searchUser.username[0].toUpperCase()}
-        </div>
+        <UserAvatar 
+          user={searchUser} 
+          size="w-12 h-12" 
+        />
         <div>
           <h3 className="font-semibold text-gray-800">{searchUser.username}</h3>
           <p className="text-sm text-pink-600/70">
