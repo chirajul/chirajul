@@ -513,6 +513,15 @@ const ChatDashboard = ({ user, onLogout }) => {
               
               <div className="p-4">
                 <form onSubmit={sendMessage} className="flex space-x-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowMediaUpload(true)}
+                    className="p-2 hover:bg-pink-50 rounded-full transition-colors text-pink-600"
+                    title="Send Photo/Video"
+                  >
+                    <Paperclip className="w-5 h-5" />
+                  </button>
+                  
                   <input
                     data-testid="message-input"
                     type="text"
