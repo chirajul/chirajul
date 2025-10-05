@@ -256,7 +256,12 @@ const ChatDashboard = ({ user, onLogout }) => {
                   </span>
                 )}
               </div>
-              <span className="text-white text-sm">{currentUser.username}</span>
+              <button
+                onClick={() => window.location.href = '/profile'}
+                className="text-white text-sm hover:text-pink-200 transition-colors"
+              >
+                {currentUser.username}
+              </button>
               <ProfilePictureUpload 
                 user={currentUser} 
                 onUpdate={setCurrentUser}
