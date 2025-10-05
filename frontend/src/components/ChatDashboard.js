@@ -20,6 +20,9 @@ const ChatDashboard = ({ user, onLogout }) => {
   const [loading, setLoading] = useState(false);
   const [notificationCount, setNotificationCount] = useState(0);
   const [replyTo, setReplyTo] = useState(null);
+  const [showMediaUpload, setShowMediaUpload] = useState(false);
+  const [showCallInterface, setShowCallInterface] = useState(false);
+  const [callType, setCallType] = useState('audio');
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
