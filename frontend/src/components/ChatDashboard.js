@@ -7,6 +7,7 @@ import MessageBubble from './MessageBubble';
 import OnlineStatus from './OnlineStatus';
 import MediaUpload from './MediaUpload';
 import CallInterface from './CallInterface';
+import LiveDateTime from './LiveDateTime';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
