@@ -50,7 +50,73 @@ const ChatDashboard = ({ user, onLogout }) => {
     }
   };
 
-  // Search functionality moved to dedicated SearchPage
+  // WebSocket connection for real-time messaging
+  useEffect(() => {
+    const connectWebSocket = () => {
+      try {
+        const wsUrl = BACKEND_URL.replace('https://', 'wss://').replace('http://', 'ws://');
+        const ws = new WebSocket(`${wsUrl}/ws/${user.id}`);
+        
+        ws.onopen = () => {
+          console.log('WebSocket connected');
+        };
+
+        ws.onmessage = (event) => {
+          try {
+            const data = JSON.parse(event.data);
+            if (data.type === 'new_message') {
+              const message = data.data;
+              
+              // Add message to current chat if it matches
+              if (selectedChat && message.chat_id === selectedChat.id) {
+                setMessages(prev => [...prev, message]);
+              } else {
+                // Show notification for messages in other chats
+                const senderName = message.sender_username || 'Someone';
+                showChatNotification(
+                  senderName, 
+                  message.content,
+                  () => {
+                    // Focus the window when notification is clicked
+                    window.focus();
+                  }
+                );
+                setNotificationCount(prev => prev + 1);
+              }
+              
+              // Refresh chat list
+              loadChats();
+            }
+          } catch (error) {
+            console.error('Error parsing WebSocket message:', error);
+          }
+        };
+
+        ws.onclose = () => {
+          console.log('WebSocket disconnected, attempting to reconnect...');
+          // Reconnect after 3 seconds
+          setTimeout(connectWebSocket, 3000);
+        };
+
+        ws.onerror = (error) => {
+          console.error('WebSocket error:', error);
+        };
+
+        return ws;
+      } catch (error) {
+        console.error('Failed to create WebSocket connection:', error);
+        return null;
+      }
+    };
+
+    const ws = connectWebSocket();
+    
+    return () => {
+      if (ws) {
+        ws.close();
+      }
+    };
+  }, [user.id, selectedChat, BACKEND_URL]);
 
   const loadMessages = async (chatId) => {
     try {
