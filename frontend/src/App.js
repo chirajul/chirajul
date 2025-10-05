@@ -5,6 +5,7 @@ import SignUpPage from './components/SignUpPage';
 import ChatDashboard from './components/ChatDashboard';
 import SearchPage from './components/SearchPage';
 import ProfilePage from './components/ProfilePage';
+import UserProfilePage from './components/UserProfilePage';
 import './App.css';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
