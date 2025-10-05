@@ -65,9 +65,15 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route 
-            path="/auth" 
+            path="/login" 
             element={
-              user ? <Navigate to="/chat" replace /> : <AuthPage onLogin={handleLogin} />
+              user ? <Navigate to="/chat" replace /> : <LoginPage onLogin={handleLogin} />
+            } 
+          />
+          <Route 
+            path="/signup" 
+            element={
+              user ? <Navigate to="/chat" replace /> : <SignUpPage />
             } 
           />
           <Route 
@@ -76,7 +82,7 @@ function App() {
               user ? (
                 <ChatDashboard user={user} onLogout={handleLogout} />
               ) : (
-                <Navigate to="/auth" replace />
+                <Navigate to="/login" replace />
               )
             } 
           />
@@ -86,13 +92,13 @@ function App() {
               user ? (
                 <SearchPage user={user} />
               ) : (
-                <Navigate to="/auth" replace />
+                <Navigate to="/login" replace />
               )
             } 
           />
           <Route 
             path="/" 
-            element={<Navigate to={user ? "/chat" : "/auth"} replace />} 
+            element={<Navigate to={user ? "/chat" : "/login"} replace />} 
           />
         </Routes>
       </BrowserRouter>
