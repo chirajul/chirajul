@@ -261,7 +261,78 @@ async def update_profile_picture(
     
     # Get updated user
     updated_user = await db.users.find_one({"id": current_user.id})
-    return UserResponse(**updated_user)
+    user_response = UserResponse(**updated_user)
+    user_response.followers_count = len(updated_user.get('followers', []))
+    user_response.following_count = len(updated_user.get('following', []))
+    return user_response
+
+@api_router.post("/users/{user_id}/follow")
+async def follow_user(user_id: str, current_user: User = Depends(get_current_user)):
+    if user_id == current_user.id:
+        raise HTTPException(400, "Cannot follow yourself")
+    
+    # Check if target user exists
+    target_user = await db.users.find_one({"id": user_id})
+    if not target_user:
+        raise HTTPException(404, "User not found")
+    
+    # Add to following list if not already following
+    if user_id not in current_user.following:
+        await db.users.update_one(
+            {"id": current_user.id},
+            {"$addToSet": {"following": user_id}}
+        )
+        
+        # Add to target user's followers list
+        await db.users.update_one(
+            {"id": user_id},
+            {"$addToSet": {"followers": current_user.id}}
+        )
+    
+    return {"message": "User followed successfully"}
+
+@api_router.post("/users/{user_id}/unfollow")
+async def unfollow_user(user_id: str, current_user: User = Depends(get_current_user)):
+    if user_id == current_user.id:
+        raise HTTPException(400, "Cannot unfollow yourself")
+    
+    # Remove from following list
+    await db.users.update_one(
+        {"id": current_user.id},
+        {"$pull": {"following": user_id}}
+    )
+    
+    # Remove from target user's followers list
+    await db.users.update_one(
+        {"id": user_id},
+        {"$pull": {"followers": current_user.id}}
+    )
+    
+    return {"message": "User unfollowed successfully"}
+
+@api_router.get("/users/{user_id}/followers")
+async def get_followers(user_id: str, current_user: User = Depends(get_current_user)):
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(404, "User not found")
+    
+    followers = await db.users.find({
+        "id": {"$in": user.get('followers', [])}
+    }).to_list(length=None)
+    
+    return [UserResponse(**follower) for follower in followers]
+
+@api_router.get("/users/{user_id}/following")
+async def get_following(user_id: str, current_user: User = Depends(get_current_user)):
+    user = await db.users.find_one({"id": user_id})
+    if not user:
+        raise HTTPException(404, "User not found")
+    
+    following = await db.users.find({
+        "id": {"$in": user.get('following', [])}
+    }).to_list(length=None)
+    
+    return [UserResponse(**following_user) for following_user in following]
 
 # User Search Routes
 @api_router.get("/users/search")
