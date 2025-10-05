@@ -109,6 +109,16 @@ function App() {
             } 
           />
           <Route 
+            path="/profile/:userId" 
+            element={
+              user ? (
+                <UserProfilePage currentUser={user} />
+              ) : (
+                <Navigate to="/login" replace />
+              )
+            } 
+          />
+          <Route 
             path="/" 
             element={<Navigate to={user ? "/chat" : "/login"} replace />} 
           />
