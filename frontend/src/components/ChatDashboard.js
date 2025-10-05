@@ -270,7 +270,7 @@ const ChatDashboard = ({ user, onLogout }) => {
                       )}
                       <p className="text-sm">{message.content}</p>
                       <p className={`text-xs mt-1 ${isOwn ? 'text-pink-100' : 'text-pink-400'}`}>
-                        {formatTime(message.timestamp)}
+                        {formatMessageTime(message.timestamp)}
                       </p>
                     </div>
                   </div>
