@@ -77,6 +77,7 @@ class User(BaseModel):
     username: str
     email: Optional[str] = None
     password_hash: str
+    profile_picture: Optional[str] = None  # Base64 encoded image or URL
     created_at: datetime = Field(default_factory=datetime.utcnow)
     last_seen: datetime = Field(default_factory=datetime.utcnow)
 
