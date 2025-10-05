@@ -359,22 +359,14 @@ const ChatDashboard = ({ user, onLogout }) => {
               {messages.map((message, index) => {
                 const isOwn = message.sender_id === user.id;
                 return (
-                  <div
-                    key={message.id}
-                    data-testid={`message-${index}`}
-                    className={`flex ${isOwn ? 'justify-end' : 'justify-start'}`}
-                  >
-                    <div className={`max-w-xs lg:max-w-md px-4 py-2 rounded-lg ${
-                      isOwn ? 'chat-bubble-sent' : 'chat-bubble-received'
-                    }`}>
-                      {!isOwn && selectedChat.type === 'group' && (
-                        <p className="text-xs font-medium mb-1">{message.sender_username}</p>
-                      )}
-                      <p className="text-sm">{message.content}</p>
-                      <p className={`text-xs mt-1 ${isOwn ? 'text-pink-100' : 'text-pink-400'}`}>
-                        {formatMessageTime(message.timestamp)}
-                      </p>
-                    </div>
+                  <div key={message.id} data-testid={`message-${index}`}>
+                    <MessageBubble
+                      message={message}
+                      isOwn={isOwn}
+                      user={user}
+                      onReply={handleReply}
+                      formatMessageTime={formatMessageTime}
+                    />
                   </div>
                 );
               })}
