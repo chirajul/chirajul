@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Search, Heart, Users, Send, LogOut, MessageCircle, Bell } from 'lucide-react';
+import { Search, Heart, Users, Send, LogOut, MessageCircle, Bell, User } from 'lucide-react';
 import { requestNotificationPermission, showChatNotification } from '../utils/notifications';
+import ProfilePictureUpload from './ProfilePictureUpload';
 
 const BACKEND_URL = process.env.REACT_APP_BACKEND_URL;
 const API = `${BACKEND_URL}/api`;
