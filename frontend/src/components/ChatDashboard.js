@@ -11,6 +11,7 @@ const ChatDashboard = ({ user, onLogout }) => {
   const [messages, setMessages] = useState([]);
   const [newMessage, setNewMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [notificationCount, setNotificationCount] = useState(0);
   const messagesEndRef = useRef(null);
 
   const scrollToBottom = () => {
