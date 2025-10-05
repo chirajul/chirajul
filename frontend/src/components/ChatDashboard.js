@@ -518,6 +518,7 @@ const ChatDashboard = ({ user, onLogout }) => {
                       user={user}
                       onReply={handleReply}
                       onEdit={handleEditMessage}
+                      onUnsend={handleUnsendMessage}
                       formatMessageTime={formatMessageTime}
                     />
                   </div>
