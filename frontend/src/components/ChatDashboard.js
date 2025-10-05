@@ -22,9 +22,10 @@ const ChatDashboard = ({ user, onLogout }) => {
     scrollToBottom();
   }, [messages]);
 
-  // Load chats on component mount
+  // Load chats on component mount and request notification permission
   useEffect(() => {
     loadChats();
+    requestNotificationPermission();
   }, []);
 
   const getAuthHeaders = () => {
