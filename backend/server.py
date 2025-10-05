@@ -78,6 +78,8 @@ class User(BaseModel):
     email: Optional[str] = None
     password_hash: str
     profile_picture: Optional[str] = None  # Base64 encoded image or URL
+    followers: List[str] = Field(default_factory=list)  # List of user IDs following this user
+    following: List[str] = Field(default_factory=list)  # List of user IDs this user follows
     created_at: datetime = Field(default_factory=datetime.utcnow)
     last_seen: datetime = Field(default_factory=datetime.utcnow)
 
