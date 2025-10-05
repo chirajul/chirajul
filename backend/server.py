@@ -97,6 +97,9 @@ class UserResponse(BaseModel):
     username: str
     email: Optional[str] = None
     profile_picture: Optional[str] = None
+    followers_count: int = 0
+    following_count: int = 0
+    is_following: Optional[bool] = None  # Whether current user follows this user
     created_at: datetime
     last_seen: datetime
 
